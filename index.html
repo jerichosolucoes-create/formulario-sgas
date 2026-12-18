@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pesquisa Diagnóstica Situacional - Esgotamento Sanitário</title>
+    <!-- Tailwind CSS para design responsivo e limpo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Fallback de estilos essenciais caso esteja sem internet para carregar a CDN do Tailwind */
+        * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: #f0f7f7; color: #1e293b; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        
+        /* Estilização customizada de inputs de rádio e checkbox para fácil toque em celular */
+        .option-card {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 0.9rem;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 0.75rem;
+            background-color: #ffffff;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            margin-bottom: 0.5rem;
+            user-select: none;
+        }
+        .option-card:active { transform: scale(0.99); }
+        .option-card input[type="radio"],
+        .option-card input[type="checkbox"] {
+            width: 1.25rem;
+            height: 1.25rem;
+            accent-color: #0d9488;
+            flex-shrink: 0;
+            margin: 0;
+        }
+        .option-card:has(input:checked) {
+            border-color: #0d9488;
+            background-color: #f0fdfa;
+            color: #0f766e;
+            font-weight: 500;
+        }
+        .section-card {
+            background: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+            border: 1px solid #e2e8f0;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+        .section-title {
+            color: #0369a1;
+            border-bottom: 2px solid #e0f2fe;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .field-label {
+            display: block;
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 0.925rem;
+            margin-bottom: 0.5rem;
+            margin-top: 1.15rem;
+            line-height: 1.35;
+        }
+        .field-label:first-of-type { margin-top: 0.25rem; }
+        .text-input, .textarea-input, .number-input {
+            width: 100%;
+            padding: 0.7rem 0.85rem;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 0.75rem;
+            font-size: 0.95rem;
+            background-color: #ffffff;
+            color: #0f172a;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        .text-input:focus, .textarea-input:focus, .number-input:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+        .conditional-box {
+            margin-top: 0.5rem;
+            padding: 0.75rem;
+            background-color: #f8fafc;
+            border-left: 3px solid #0d9488;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+        .hidden-block { display: none !important; }
+        
+        /* Animação do Toast */
+        #toast {
+            position: fixed;
+            bottom: 5.2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: #0f766e;
+            color: #ffffff;
+            padding: 0.75rem 1.25rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 100;
+            white-space: nowrap;
+            max-width: 92vw;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        #toast.error { background-color: #dc2626; }
+    </style>
+</head>
+<body class="pb-24">
+
+    <!-- Cabeçalho fixo no topo -->
+    <header class="bg-gradient-to-r from-sky-700 to-teal-600 text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-3xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold leading-tight uppercase tracking-wide">
+                        Abordagem Domiciliar
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-sky-100 leading-tight mt-0.5">
+                        Ampliação do Sistema de Esgotamento Sanitário
+                    </p>
+                </div>
+                <button type="button" onclick="exportToCSV()" class="bg-white/15 hover:bg-white/25 active:scale-95 text-white border border-white/30 text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5 transition shrink-0">
+                    <span>📥</span>
+                    <span class="hidden sm:inline">Exportar Excel</span>
+                    <span class="sm:hidden">Excel</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4">
+
+        <!-- ================= ABA 1: NOVA ENTREVISTA ================= -->
+        <section id="tab-form">
+            <form id="surveyForm" novalidate>
+
+                <!-- SEÇÃO I -->
+                <div class="section-card">
+                    <div class="section-title">
+                        <span>📋</span> I. IDENTIFICAÇÃO DO DOMICÍLIO
+                    </div>
+
+                    <!-- 1. Data e hora -->
+                    <label class="field-label" for="q1_datahora">1. Data e hora</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="q1_datahora" name="q1_datahora" class="text-input bg-slate-50" readonly>
+                        <button type="button" onclick="setCurrentDateTime()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3 rounded-xl shrink-0">
+                            Atualizar
+                        </button>
+                    </div>
+
+                    <!-- 2. Responsável pela aplicação -->
+                    <label class="field-label" for="q2_entrevistador">2. Responsável pela aplicação</label>
+                    <input type="text" id="q2_entrevistador" name="q2_entrevistador" class="text-input" placeholder="Nome/identificação do profissional">
+                    <p class="text-[11px] text-slate-500 mt-1">Este nome fica salvo automaticamente para a próxima entrevista.</p>
+
+                    <!-- 3. Responsável pelo domicílio -->
+                    <label class="field-label" for="q3_morador">3. Responsável pelo domicílio <span class="text-red-500">*</span></label>
+                    <input type="text" id="q3_morador" name="q3_morador" class="text-input" placeholder="Nome completo do morador entrevistado">
+
+                    <!-- 4. Endereço separado e com memorização -->
+                    <div class="flex items-center justify-between gap-2 mt-4 mb-2">
+                        <label class="field-label !mt-0 !mb-0">4. Endereço <span class="text-red-500">*</span></label>
+                        <button type="button" onclick="clearAddressFields()" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1.5 rounded-lg transition">
+                            Limpar endereço
+                        </button>
+                    </div>
+                    <div class="space-y-2.5">
+                        <div>
+                            <span class="text-xs text-slate-600 font-medium block mb-1">Rua / Avenida / Travessa</span>
+                            <input type="text" id="q4_rua" name="q4_rua" class="text-input" placeholder="Ex: Rua da Matriz">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <span class="text-xs text-slate-600 font-medium block mb-1">Número</span>
+                                <input type="text" id="q4_numero" name="q4_numero" class="text-input" placeholder="Ex: 123">
+                            </div>
+                            <div class="col-span-2">
+                                <span class="text-xs text-slate-600 font-medium block mb-1">Bairro</span>
+                                <input type="text" id="q4_bairro" name="q4_bairro" class="text-input" placeholder="Ex: Centro">
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-600 font-medium block mb-1">CEP</span>
+                            <input type="text" id="q4_cep" name="q4_cep" class="text-input" placeholder="Ex: 54700-000">
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1.5">Rua, Bairro e CEP ficam salvos automaticamente para a próxima entrevista (apenas o Número fica vazio).</p>
+
+                    <!-- 5. Geolocalização -->
+                    <label class="field-label">5. Geolocalização (GPS do celular)</label>
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                        <input type="text" id="q5_lat" name="q5_lat" class="text-input text-sm" placeholder="Latitude (ex: -7.99123)">
+                        <input type="text" id="q5_lng" name="q5_lng" class="text-input text-sm" placeholder="Longitude (ex: -35.01845)">
+                    </div>
+                    <button type="button" id="btnGps" onclick="captureGPS()" class="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 transition">
+                        <span>📍</span> Capturar GPS
+                    </button>
+                    <p id="gpsStatus" class="text-xs text-slate-500 mt-1.5 min-h-[1rem]"></p>
+
+                    <!-- 6. Telefone/WhatsApp -->
+                    <label class="field-label" for="q6_telefone">6. Telefone/WhatsApp</label>
+                    <input type="tel" id="q6_telefone" name="q6_telefone" class="text-input" placeholder="(00) 90000-0000">
+                </div>
+
+                <!-- SEÇÃO II -->
+                <div class="section-card">
+                    <div class="section-title">
+                        <span>🏠</span> II. PERFIL SOCIOFAMILIAR E VULNERABILIDADES
+                    </div>
+
+                    <!-- 7. Tempo de residência -->
+                    <label class="field-label">7. Tempo de residência</label>
+                    <div>
+                        <label class="option-card"><input type="radio" name="q7_tempo" value="<1 ano"> <span>&lt;1 ano</span></label>
+                        <label class="option-card"><input type="radio" name="q7_tempo" value="1–5 anos"> <span>1–5 anos</span></label>
+                        <label class="option-card"><input type="radio" name="q7_tempo" value="5–10 anos"> <span>5–10 anos</span></label>
+                        <label class="option-card"><input type="radio" name="q7_tempo" value=">10 anos"> <span>&gt;10 anos</span></label>
+                    </div>
+
+                    <!-- 8. Situação da moradia -->
+                    <label class="field-label">8. Situação da moradia</label>
+                    <div>
+                        <label class="option-card"><input type="radio" name="q8_moradia" value="Própria quitada"> <span>Própria quitada</span></label>
+                        <label class="option-card"><input type="radio" name="q8_moradia" value="Própria financiada"> <span>Própria financiada</span></label>
+                        <label class="option-card"><input type="radio" name="q8_moradia" value="Alugada"> <span>Alugada</span></label>
+                        <label class="option-card"><input type="radio" name="q8_moradia" value="Cedida/emprestada"> <span>Cedida/emprestada</span></label>
+                        <label class="option-card"><input type="radio" name="q8_moradia" value="Outra" onchange="toggleBox('q8_outro_box', this.checked)"> <span>Outra</span></label>
+                    </div>
+                    <div id="q8_outro_box" class="conditional-box hidden-block">
+                        <input type="text" id="q8_moradia_outro" class="text-input text-sm" placeholder="Qual outra situação de moradia?">
+                    </div>
+
+                    <!-- 9. Quantas pessoas residem no domicílio? -->
+                    <label class="field-label">9. Quantas pessoas residem no domicílio?</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div>
+                            <span class="text-xs text-slate-600 font-medium block mb-1">Total</span>
+                            <input type="number" min="0" id="q9_total" class="number-input" placeholder="0">
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-600 font-medium block mb-1">Crianças (0–11)</span>
+                            <input type="number" min="0" id="q9_criancas" class="number-input" placeholder="0">
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-600 font-medium block mb-1">Adolescentes (12–17)</span>
+                            <input type="number" min="0" id="q9_adolescentes" class="number-input" placeholder="0">
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-600 font-medium block mb-1">Idosos (60+)</span>
+                            <input type="number" min="0" id="q9_idosos" class="number-input" placeholder="0">
+                        </div>
+                    </div>
+
+                    <!-- 10. Situações que demandam atenção -->
+                    <label class="field-label">10. Situações que demandam atenção (múltipla escolha)</label>
+                    <div>
+                        <label class="option-card"><input type="checkbox" name="q10_atencao" value="PCD/mobilidade reduzida"> <span>PCD/mobilidade reduzida</span></label>
+                        <label class="option-card"><input type="checkbox" name="q10_atencao" value="Pessoa em tratamento de saúde com necessidade de acesso regular"> <span>Pessoa em tratamento de saúde com necessidade de acesso regular</span></label>
+                        <label class="option-card"><input type="checkbox" name="q10_atencao" value="Gestante"> <span>Gestante</span></label>
+                        <label class="option-card"><input type="checkbox" name="q10_atencao" value="Pessoa com TEA/sensibilidade a ruído"> <span>Pessoa com TEA/sensibilidade a ruído</span></label>
+                        <label class="option-card"><input type="checkbox" name="q10_atencao" value="Outra situação de vulnerabilidade" onchange="toggleBox('q10_outro_box', this.checked)"> <span>Outra situação de vulnerabilidade</span></label>
+                        <label class="option-card"><input type="checkbox" name="q10_atencao" value="Nenhuma identificada"> <span>Nenhuma identificada</span></label>
+                    </div>
+                    <div id="q10_outro_box" class="conditional-box hidden-block">
+                        <input type="text" id="q10_atencao_outro" class="text-input text-sm" placeholder="Qual outra situação de vulnerabilidade?">
+                    </div>
+
+                    <!-- 11. Renda familiar aproximada -->
+                    <label class="field-label">11. Renda familiar aproximada</label>
+                    <div>
+                        <label class="option-card"><input type="radio" name="q11_renda" value="Sem renda"> <span>Sem renda</span></label>
+                        <label class="option-card"><input type="radio" name="q11_renda" value="Até 1 SM"> <span>Até 1 SM</span></label>
+                        <label class="option-card"><input type="radio" name="q11_renda" value="1–2 SM"> <span>1–2 SM</span></label>
+                        <label class="option-card"><input type="radio" name="q11_renda" value="2–3 SM"> <span>2–3 SM</span></label>
+                        <label class="option-card"><input type="radio" name="q11_renda" value=">3 SM"> <span>&gt;3 SM</span></label>
+                        <label class="option-card"><input type="radio" name="q11_renda" value="Não sabe/não deseja informar"> <span>Não sabe/não deseja informar</span></label>
+                    </div>
+
+                    <!-- 12. Benefícios sociais -->
+                    <label class="field-label">12. Benefícios sociais (múltipla escolha)</label>
+                    <div>
+                        <label class="option-card"><input type="checkbox" name="q12_beneficios" value="Bolsa Família/CadÚnico"> <span>Bolsa Família/CadÚnico</span></label>
+                        <label class="option-card"><input type="checkbox" name="q12_beneficios" value="BPC/LOAS"> <span>BPC/LOAS</span></label>
+                        <label class="option-card"><input type="checkbox" name="q12_beneficios" value="Outro" onchange="toggleBox('q12_outro_box', this.checked)"> <span>Outro</span></label>
+                        <label class="option-card"><input type="checkbox" name="q12_beneficios" value="Não recebe"> <span>Não recebe</span></label>
+                        <label class="option-card"><input type="checkbox" name="q12_beneficios" value="Não sabe/não deseja informar"> <span>Não sabe/não deseja informar</span></label>
+                    </div>
+                    <div id="q12_outro_box" class="conditional-box hidden-block">
+                        <input type="text" id="q12_beneficios_outro" class="text-input text-sm" placeholder="Qual outro benefício social?">
+                    </div>
+
+                    <!-- 13. Atividade econômica no imóvel -->
+                    <label class="field-label">13. Atividade econômica no imóvel</label>
+                    <div>
+                        <label class="option-card"><input type="radio" name="q13_atividade" value="Não" onchange="toggleBox('q13_qual_box', false)"> <span>Não</span></label>
+                        <label class="option-card"><input type="radio" name="q13_atividade" value="Sim" onchange="toggleBox('q13_qual_box', true)"> <span>Sim</span></label>
+                    </div>
+                    <div id="q13_qual_box" class="conditional-box hidden-block">
+                        <input type="text" id="q13_atividade_qual" class="text-input text-sm" placeholder="Qual atividade econômica?">
+                    </div>
+                </div>
+
+                <!-- SEÇÃO III -->
+                <div class="section-card">
+                    <div class="section-title">
+                        <span>🚰</span> III. SITUAÇÃO ATUAL DO ESGOTAMENTO SANITÁRIO
+                    </div>
+
+                    <!-- 14. Destino atual do esgoto -->
+                    <label class="field-label">14. Destino atual do esgoto (múltipla escolha)</label>
+                    <div>
+                        <label class="option-card"><input type="checkbox" name="q14_destino" value="Rede coletora"> <span>Rede coletora</span></label>
+                        <label class="option-card"><input type="checkbox" name="q14_destino" value="Fossa séptica"> <span>Fossa séptica</span></label>
+                        <label class="option-card"><input type="checkbox" name="q14_destino" value="Fossa rudimentar"> <span>Fossa rudimentar</span></label>
+                        <label class="option-card"><input type="checkbox" name="q14_destino" value="Lançamento no ambiente"> <span>Lançamento no ambiente</span></label>
+                        <label class="option-card"><input type="checkbox" name="q14_destino" value="Outro" onchange="toggleBox('q14_outro_box', this.checked)"> <span>Outro</span></label>
+                        <label class="option-card"><input type="checkbox" name="q14_destino" value="Não sabe informar"> <span>Não sabe informar</span></label>
+                    </div>
+                    <div id="q14_outro_box" class="conditional-box hidden-block">
+                        <input type="text" id="q14_destino_outro" class="text-input text-sm" placeholder="Qual outro destino do esgoto?">
+                    </div>
+
+                    <!-- 15. O imóvel possui fossa? -->
+                    <label class="field-label">15. O imóvel possui fossa?</label>
+                    <div>
+                        <label class="option-card"><input type="radio" name="q15_fossa" value="Sim" onchange="handleFossaCondition()"> <span>Sim</span></label>
+                        <label class="option-card"><input type="radio" name="q15_fossa" value="Não" onchange="handleFossaCondition()"> <span>Não</span></label>
+                        <label class="option-card"><input type="radio" name="q15_fossa" value="Não sabe informar" onchange="handleFossaCondition()"> <span>Não sabe informar</span></label>
+                    </div>
+
+                    <!-- 16 e 17 condicionais (ocultas apenas se pergunta 15 for "Não") -->
+                    <div id="fossa_conditional_section">
+                        <!-- 16. Se possui fossa, já apresentou problemas? -->
+                        <label class="field-label">16. Se possui fossa, já apresentou problemas? (múltipla escolha)</label>
+                        <div>
+                            <label class="option-card"><input type="checkbox" name="q16_problemas" value="Transbordamento"> <span>Transbordamento</span></label>
+                            <label class="option-card"><input type="checkbox" name="q16_problemas" value="Mau cheiro"> <span>Mau cheiro</span></label>
+                            <label class="option-card"><input type="checkbox" name="q16_problemas" value="Vazamento/infiltração"> <span>Vazamento/infiltração</span></label>
+                            <label class="option-card"><input type="checkbox" name="q16_problemas" value="Outro" onchange="toggleBox('q16_outro_box', this.checked)"> <span>Outro</span></label>
+                            <label class="option-card"><input type="checkbox" name="q16_problemas" value="Não apresenta/não sabe"> <span>Não apresenta/não sabe</span></label>
+                        </div>
+                        <div id="q16_outro_box" class="conditional-box hidden-block">
+                            <input type="text" id="q16_problemas_outro" class="text-input text-sm" placeholder="Qual outro problema?">
+                        </div>
+
+                        <!-- 17. Frequência de limpeza/esvaziamento da fossa -->
+                        <label class="field-label">17. Frequência de limpeza/esvaziamento da fossa</label>
+                        <div>
+                            <label class="option-card"><input type="radio" name="q17_limpeza" value="<1 vez/ano"> <span>&lt;1 vez/ano</span></label>
+                            <label class="option-card"><input type="radio" name="q17_limpeza" value="1 vez/ano"> <span>1 vez/ano</span></label>
+                            <label class="option-card"><input type="radio" name="q17_limpeza" value=">1 vez/ano"> <span>&gt;1 vez/ano</span></label>
+                            <label class="option-card"><input type="radio" name="q17_limpeza" value="Somente quando apresenta problema"> <span>Somente quando apresenta problema</span></label>
+                            <label class="option-card"><input type="radio" name="q17_limpeza" value="Nunca"> <span>Nunca</span></label>
+                            <label class="option-card"><input type="radio" name="q17_limpeza" value="Não sabe"> <span>Não sabe</span></label>
+                        </div>
+                    </div>
+
+                    <!-- 18. Sabe onde está a saída de esgoto do imóvel? -->
+                    <label class="field-label">18. Sabe onde está a saída de esgoto do imóvel?</label>
+                    <div>
+                        <label class="option-card"><input type="radio" name="q18_saida" value="Sim"> <span>Sim</span></label>
+                        <label class="option-card"><input type="radio" name="q18_saida" value="Não"> <span>Não</span></label>
+                        <label class="option-card"><input type="radio" name="q18_saida" value="Não sabe informar"> <span>Não sabe informar</span></label>
+                    </div>
+
+                    <!-- 19. Há lançamento de água servida/esgoto para área externa? -->
+                    <label class="field-label">19. Há lançamento de água servida/esgoto para área externa?</label>
+                    <div>
+                        <label class="option-card"><input type="radio" name="q19_externa" value="Não" onchange="toggleBox('q19_sim_box', false)"> <span>Não</span></label>
+                        <label class="option-card"><input type="radio" name="q19_externa" value="Sim" onchange="toggleBox('q19_sim_box', true)"> <span>Sim</span></label>
+                    </div>
+                    <div id="q19_sim_box" class="conditional-box hidden-block">
+                        <p class="text-xs font-semibold text-teal-800 mb-2">Se sim, para onde? (múltipla escolha)</p>
+                        <label class="option-card"><input type="checkbox" name="q19_onde" value="rua/calçada"> <span>Rua/calçada</span></label>
+                        <label class="option-card"><input type="checkbox" name="q19_onde" value="sarjeta"> <span>Sarjeta</span></label>
+                        <label class="option-card"><input type="checkbox" name="q19_onde" value="terreno"> <span>Terreno</span></label>
+                        <label class="option-card"><input type="checkbox" name="q19_onde" value="canal/vala"> <span>Canal/vala</span></label>
+                        <label class="option-card"><input type="checkbox" name="q19_onde" value="corpo hídrico"> <span>Corpo hídrico</span></label>
+                        <label class="option-card"><input type="checkbox" name="q19_onde" value="outro" onchange="toggleBox('q19_outro_box', this.checked)"> <span>Outro</span></label>
+                        <div id="q19_outro_box" class="hidden-block mt-1">
+                            <input type="text" id="q19_onde_outro" class="text-input text-sm" placeholder="Qual outro local?">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEÇÃO IV -->
+                <div class="section-card">
+                    <div class="section-title">
+                        <span>🩺</span> IV. SAÚDE, AMBIENTE E PERCEPÇÃO SOBRE SANEAMENTO
+                    </div>
+
+                    <!-- 20. Problemas frequentes nas proximidades -->
+                    <label class="field-label">20. Problemas frequentes nas proximidades (múltipla escolha)</label>
+                    <div>
+                        <label class="option-card"><input type="checkbox" name="q20_proximidades" value="Esgoto a céu aberto/extravasamento"> <span>Esgoto a céu aberto/extravasamento</span></label>
+                        <label class="option-card"><input type="checkbox" name="q20_proximidades" value="Mau cheiro"> <span>Mau cheiro</span></label>
+                        <label class="option-card"><input type="checkbox" name="q20_proximidades" value="Insetos/vetores"> <span>Insetos/vetores</span></label>
+                        <label class="option-card"><input type="checkbox" name="q20_proximidades" value="Lançamento em canal/corpo hídrico"> <span>Lançamento em canal/corpo hídrico</span></label>
+                        <label class="option-card"><input type="checkbox" name="q20_proximidades" value="Nenhum"> <span>Nenhum</span></label>
+                        <label class="option-card"><input type="checkbox" name="q20_proximidades" value="Outro" onchange="toggleBox('q20_outro_box', this.checked)"> <span>Outro</span></label>
+                    </div>
+                    <div id="q20_outro_box" class="conditional-box hidden-block">
+                        <input type="text" id="q20_proximidades_outro" class="text-input text-sm" placeholder="Qual outro problema?">
+                    </div>
+
+                    <!-- 21. Problema de saúde últimos 6 meses -->
+                    <label class="field-label">21. Nos últimos 6 meses, alguém teve problema de saúde que o morador associa às condições de saneamento?</label>
+                    <div>
+                        <label class="option-card"><input type="radio" name="q21_saude" value="Sim" onchange="toggleBox('q21_qual_box', true)"> <span>Sim</span></label>
+                        <label class="option-card"><input type="radio" name="q21_saude" value="Não" onchange="toggleBox('q21_qual_box', false)"> <span>Não</span></label>
+                        <label class="option-card"><input type="radio" name="q21_saude" value="Não sabe" onchange="toggleBox('q21_qual_box', false)"> <span>Não sabe</span></label>
+                    </div>
+                    <div id="q21_qual_box" class="conditional-box hidden-block">
+                        <input type="text" id="q21_saude_qual" class="text-input text-sm" placeholder="Qual problema de saúde?">
+                    </div>
+
+                    <!-- 22. Percepção sobre lançamento inadequado -->
+                    <label class="field-label">22. Na sua percepção, o lançamento inadequado do esgoto pode causar: (múltipla escolha)</label>
+                    <div>
+                        <label class="option-card"><input type="checkbox" name="q22_percepcao" value="Mau cheiro"> <span>Mau cheiro</span></label>
+                        <label class="option-card"><input type="checkbox" name="q22_percepcao" value="Insetos/vetores"> <span>Insetos/vetores</span></label>
+                        <label class="option-card"><input type="checkbox" name="q22_percepcao" value="Contaminação do solo"> <span>Contaminação do solo</span></label>
+                        <label class="option-card"><input type="checkbox" name="q22_percepcao" value="Contaminação de rios/açudes"> <span>Contaminação de rios/açudes</span></label>
+                        <label class="option-card"><input type="checkbox" name="q22_percepcao" value="Riscos à saúde"> <span>Riscos à saúde</span></label>
+                        <label class="option-card"><input type="checkbox" name="q22_percepcao" value="Não sabe"> <span>Não sabe</span></label>
+                        <label class="option-card"><input type="checkbox" name="q22_percepcao" value="Outro" onchange="toggleBox('q22_outro_box', this.checked)"> <span>Outro</span></label>
+                    </div>
+                    <div id="q22_outro_box" class="conditional-box hidden-block">
+                        <input type="text" id="q22_percepcao_outro" class="text-input text-sm" placeholder="Qual outra consequência?">
+                    </div>
+
+                    <!-- 23. Importante para o bom funcionamento da rede -->
+                    <label class="field-label">23. O que considera importante para o bom funcionamento da rede? (múltipla escolha)</label>
+                    <div>
+                        <label class="option-card"><input type="checkbox" name="q23_rede" value="Não jogar lixo/resíduos"> <span>Não jogar lixo/resíduos</span></label>
+                        <label class="option-card"><input type="checkbox" name="q23_rede" value="Não lançar óleo/gordura"> <span>Não lançar óleo/gordura</span></label>
+                        <label class="option-card"><input type="checkbox" name="q23_rede" value="Não lançar água da chuva"> <span>Não lançar água da chuva</span></label>
+                        <label class="option-card"><input type="checkbox" name="q23_rede" value="Manter caixa de inspeção acessível"> <span>Manter caixa de inspeção acessível</span></label>
+                        <label class="option-card"><input type="checkbox" name="q23_rede" value="Não sabe"> <span>Não sabe</span></label>
+                        <label class="option-card"><input type="checkbox" name="q23_rede" value="Outro" onchange="toggleBox('q23_outro_box', this.checked)"> <span>Outro</span></label>
+                    </div>
+                    <div id="q23_outro_box" class="conditional-box hidden-block">
+                        <input type="text" id="q23_rede_outro" class="text-input text-sm" placeholder="O que mais considera importante?">
+                    </div>
+                </div>
+
+                <!-- SEÇÃO V -->
+                <div class="section-card">
+                    <div class="section-title">
+                        <span>🚧</span> V. OBRA, ACESSO, VULNERABILIDADE E COMUNICAÇÃO
+                    </div>
+
+                    <!-- 24. Como é atualmente o acesso ao imóvel? -->
+                    <label class="field-label">24. Como é atualmente o acesso ao imóvel?</label>
+                    <div>
+                        <label class="option-card"><input type="radio" name="q24_acesso" value="Fácil"> <span>Fácil</span></label>
+                        <label class="option-card"><input type="radio" name="q24_acesso" value="Com alguma dificuldade"> <span>Com alguma dificuldade</span></label>
+                        <label class="option-card"><input type="radio" name="q24_acesso" value="Com dificuldade significativa"> <span>Com dificuldade significativa</span></label>
+                    </div>
+                    <div class="mt-2">
+                        <input type="text" id="q24_acesso_obs" class="text-input text-sm" placeholder="Observação sobre o acesso ao imóvel">
+                    </div>
+
+                    <!-- 25. Dependência de acesso frequente -->
+                    <label class="field-label">25. A família depende de acesso frequente de veículo, entrega, atendimento de saúde ou outra condição especial?</label>
+                    <div>
+                        <label class="option-card"><input type="radio" name="q25_dependencia" value="Não" onchange="toggleBox('q25_qual_box', false)"> <span>Não</span></label>
+                        <label class="option-card"><input type="radio" name="q25_dependencia" value="Sim" onchange="toggleBox('q25_qual_box', true)"> <span>Sim</span></label>
+                    </div>
+                    <div id="q25_qual_box" class="conditional-box hidden-block">
+                        <input type="text" id="q25_dependencia_qual" class="text-input text-sm" placeholder="Qual condição especial?">
+                    </div>
+
+                    <!-- 26. Execução da obra poderá afetar de forma diferenciada -->
+                    <label class="field-label">26. A execução da obra poderá afetar de forma diferenciada alguém do domicílio? (múltipla escolha)</label>
+                    <div>
+                        <label class="option-card"><input type="checkbox" name="q26_afetar" value="Não"> <span>Não</span></label>
+                        <label class="option-card"><input type="checkbox" name="q26_afetar" value="Sim, por mobilidade/idade"> <span>Sim, por mobilidade/idade</span></label>
+                        <label class="option-card"><input type="checkbox" name="q26_afetar" value="Sim, por tratamento de saúde"> <span>Sim, por tratamento de saúde</span></label>
+                        <label class="option-card"><input type="checkbox" name="q26_afetar" value="Sim, por atividade econômica"> <span>Sim, por atividade econômica</span></label>
+                        <label class="option-card"><input type="checkbox" name="q26_afetar" value="Sim, por outra situação" onchange="toggleBox('q26_qual_box', this.checked)"> <span>Sim, por outra situação</span></label>
+                    </div>
+                    <div id="q26_qual_box" class="conditional-box hidden-block">
+                        <input type="text" id="q26_afetar_qual" class="text-input text-sm" placeholder="Qual outra situação?">
+                    </div>
+
+                    <!-- 27. Principal preocupação com a obra -->
+                    <label class="field-label">27. Principal preocupação com a obra (múltipla escolha)</label>
+                    <div>
+                        <label class="option-card"><input type="checkbox" name="q27_preocupacao" value="Acesso ao imóvel/circulação"> <span>Acesso ao imóvel/circulação</span></label>
+                        <label class="option-card"><input type="checkbox" name="q27_preocupacao" value="Poeira"> <span>Poeira</span></label>
+                        <label class="option-card"><input type="checkbox" name="q27_preocupacao" value="Ruído/vibração"> <span>Ruído/vibração</span></label>
+                        <label class="option-card"><input type="checkbox" name="q27_preocupacao" value="Escavações/valas"> <span>Escavações/valas</span></label>
+                        <label class="option-card"><input type="checkbox" name="q27_preocupacao" value="Possíveis danos"> <span>Possíveis danos</span></label>
+                        <label class="option-card"><input type="checkbox" name="q27_preocupacao" value="Prazo/recomposição da via"> <span>Prazo/recomposição da via</span></label>
+                        <label class="option-card"><input type="checkbox" name="q27_preocupacao" value="Atividade econômica"> <span>Atividade econômica</span></label>
+                        <label class="option-card"><input type="checkbox" name="q27_preocupacao" value="Nenhuma"> <span>Nenhuma</span></label>
+                        <label class="option-card"><input type="checkbox" name="q27_preocupacao" value="Outra" onchange="toggleBox('q27_outro_box', this.checked)"> <span>Outra</span></label>
+                    </div>
+                    <div id="q27_outro_box" class="conditional-box hidden-block">
+                        <input type="text" id="q27_preocupacao_outro" class="text-input text-sm" placeholder="Qual outra preocupação?">
+                    </div>
+
+                    <!-- 28. Como prefere receber informações -->
+                    <label class="field-label">28. Como prefere receber informações sobre a obra? (múltipla escolha)</label>
+                    <div>
+                        <label class="option-card"><input type="checkbox" name="q28_info" value="Visita/abordagem social"> <span>Visita/abordagem social</span></label>
+                        <label class="option-card"><input type="checkbox" name="q28_info" value="WhatsApp"> <span>WhatsApp</span></label>
+                        <label class="option-card"><input type="checkbox" name="q28_info" value="Reunião comunitária"> <span>Reunião comunitária</span></label>
+                        <label class="option-card"><input type="checkbox" name="q28_info" value="Placa/comunicado"> <span>Placa/comunicado</span></label>
+                        <label class="option-card"><input type="checkbox" name="q28_info" value="Outro" onchange="toggleBox('q28_outro_box', this.checked)"> <span>Outro</span></label>
+                    </div>
+                    <div id="q28_outro_box" class="conditional-box hidden-block">
+                        <input type="text" id="q28_info_outro" class="text-input text-sm" placeholder="Qual outro canal?">
+                    </div>
+
+                    <!-- 29. Sabe a quem procurar -->
+                    <label class="field-label">29. Sabe a quem procurar em caso de dúvida, reclamação ou problema relacionado à obra?</label>
+                    <div>
+                        <label class="option-card"><input type="radio" name="q29_procurar" value="Sim" onchange="toggleBox('q29_quem_box', true)"> <span>Sim</span></label>
+                        <label class="option-card"><input type="radio" name="q29_procurar" value="Não" onchange="toggleBox('q29_quem_box', false)"> <span>Não</span></label>
+                    </div>
+                    <div id="q29_quem_box" class="conditional-box hidden-block">
+                        <input type="text" id="q29_procurar_quem" class="text-input text-sm" placeholder="Quem/canal?">
+                    </div>
+
+                    <!-- 30. Já recebeu informação sobre ligação à rede -->
+                    <label class="field-label">30. Já recebeu informação sobre quando e como poderá realizar a ligação do imóvel à rede?</label>
+                    <div>
+                        <label class="option-card"><input type="radio" name="q30_ligacao" value="Sim"> <span>Sim</span></label>
+                        <label class="option-card"><input type="radio" name="q30_ligacao" value="Não"> <span>Não</span></label>
+                    </div>
+                </div>
+
+                <!-- SEÇÃO VI -->
+                <div class="section-card">
+                    <div class="section-title">
+                        <span>🤝</span> VI. EXPECTATIVAS E PARTICIPAÇÃO
+                    </div>
+
+                    <!-- 31. O que espera que melhore -->
+                    <label class="field-label">31. O que espera que a ampliação do sistema melhore? (múltipla escolha)</label>
+                    <div>
+                        <label class="option-card"><input type="checkbox" name="q31_expectativa" value="Saúde e higiene"> <span>Saúde e higiene</span></label>
+                        <label class="option-card"><input type="checkbox" name="q31_expectativa" value="Redução de esgoto a céu aberto/mau cheiro"> <span>Redução de esgoto a céu aberto/mau cheiro</span></label>
+                        <label class="option-card"><input type="checkbox" name="q31_expectativa" value="Melhoria ambiental/Açude Grande"> <span>Melhoria ambiental/Açude Grande</span></label>
+                        <label class="option-card"><input type="checkbox" name="q31_expectativa" value="Redução de problemas com fossas"> <span>Redução de problemas com fossas</span></label>
+                        <label class="option-card"><input type="checkbox" name="q31_expectativa" value="Entorno/valorização do imóvel"> <span>Entorno/valorização do imóvel</span></label>
+                        <label class="option-card"><input type="checkbox" name="q31_expectativa" value="Não espera mudança significativa"> <span>Não espera mudança significativa</span></label>
+                        <label class="option-card"><input type="checkbox" name="q31_expectativa" value="Outro" onchange="toggleBox('q31_outro_box', this.checked)"> <span>Outro</span></label>
+                    </div>
+                    <div id="q31_outro_box" class="conditional-box hidden-block">
+                        <input type="text" id="q31_expectativa_outro" class="text-input text-sm" placeholder="Qual outra expectativa?">
+                    </div>
+
+                    <!-- 32. Organização comunitária -->
+                    <label class="field-label">32. Existe organização comunitária no bairro?</label>
+                    <div>
+                        <label class="option-card"><input type="radio" name="q32_organizacao" value="Associação ativa"> <span>Associação ativa</span></label>
+                        <label class="option-card"><input type="radio" name="q32_organizacao" value="Associação inativa"> <span>Associação inativa</span></label>
+                        <label class="option-card"><input type="radio" name="q32_organizacao" value="Conselho/organização comunitária"> <span>Conselho/organização comunitária</span></label>
+                        <label class="option-card"><input type="radio" name="q32_organizacao" value="Não existe"> <span>Não existe</span></label>
+                        <label class="option-card"><input type="radio" name="q32_organizacao" value="Não sabe"> <span>Não sabe</span></label>
+                        <label class="option-card"><input type="radio" name="q32_organizacao" value="Outra" onchange="toggleBox('q32_outro_box', this.checked)"> <span>Outra</span></label>
+                    </div>
+                    <div id="q32_outro_box" class="conditional-box hidden-block">
+                        <input type="text" id="q32_organizacao_outro" class="text-input text-sm" placeholder="Qual outra organização?">
+                    </div>
+
+                    <!-- 33. Conflito ou dificuldade coletiva -->
+                    <label class="field-label">33. Existe conflito ou dificuldade coletiva relacionada ao esgotamento sanitário ou à obra?</label>
+                    <div>
+                        <label class="option-card"><input type="radio" name="q33_conflito" value="Não" onchange="toggleBox('q33_desc_box', false)"> <span>Não</span></label>
+                        <label class="option-card"><input type="radio" name="q33_conflito" value="Sim" onchange="toggleBox('q33_desc_box', true)"> <span>Sim</span></label>
+                    </div>
+                    <div id="q33_desc_box" class="conditional-box hidden-block">
+                        <textarea id="q33_conflito_desc" rows="2" class="textarea-input text-sm" placeholder="Descrever o conflito ou dificuldade coletiva..."></textarea>
+                    </div>
+
+                    <!-- 34. Sugestões, preocupações ou observações -->
+                    <label class="field-label" for="q34_sugestoes">34. Sugestões, preocupações ou observações do morador</label>
+                    <textarea id="q34_sugestoes" rows="3" class="textarea-input" placeholder="Registre aqui as falas, sugestões ou preocupações do morador..."></textarea>
+                </div>
+
+                <!-- SEÇÃO VII -->
+                <div class="section-card">
+                    <div class="section-title">
+                        <span>✅</span> VII. REGISTRO PROFISSIONAL E ENCAMINHAMENTOS
+                    </div>
+
+                    <!-- 35. Condições observadas -->
+                    <label class="field-label">35. Condições observadas (múltipla escolha)</label>
+                    <div>
+                        <label class="option-card"><input type="checkbox" name="q35_condicoes" value="Via pavimentada"> <span>Via pavimentada</span></label>
+                        <label class="option-card"><input type="checkbox" name="q35_condicoes" value="Calçada/passeio"> <span>Calçada/passeio</span></label>
+                        <label class="option-card"><input type="checkbox" name="q35_condicoes" value="Acesso ao imóvel com restrição/dificuldade"> <span>Acesso ao imóvel com restrição/dificuldade</span></label>
+                        <label class="option-card"><input type="checkbox" name="q35_condicoes" value="Outra condição relevante" onchange="toggleBox('q35_outro_box', this.checked)"> <span>Outra condição relevante</span></label>
+                    </div>
+                    <div id="q35_outro_box" class="conditional-box hidden-block">
+                        <input type="text" id="q35_condicoes_outro" class="text-input text-sm" placeholder="Descreva outra condição observada">
+                    </div>
+
+                    <!-- 36. Situação que demanda acompanhamento -->
+                    <label class="field-label">36. Situação do domicílio que demanda acompanhamento (múltipla escolha)</label>
+                    <div>
+                        <label class="option-card"><input type="checkbox" name="q36_acompanhamento" value="Não identificada"> <span>Não identificada</span></label>
+                        <label class="option-card"><input type="checkbox" name="q36_acompanhamento" value="Vulnerabilidade social"> <span>Vulnerabilidade social</span></label>
+                        <label class="option-card"><input type="checkbox" name="q36_acompanhamento" value="PCD/mobilidade reduzida"> <span>PCD/mobilidade reduzida</span></label>
+                        <label class="option-card"><input type="checkbox" name="q36_acompanhamento" value="Tratamento de saúde/acesso regular"> <span>Tratamento de saúde/acesso regular</span></label>
+                        <label class="option-card"><input type="checkbox" name="q36_acompanhamento" value="Atividade econômica afetável"> <span>Atividade econômica afetável</span></label>
+                        <label class="option-card"><input type="checkbox" name="q36_acompanhamento" value="Conflito/reclamação"> <span>Conflito/reclamação</span></label>
+                        <label class="option-card"><input type="checkbox" name="q36_acompanhamento" value="Outra" onchange="toggleBox('q36_outro_box', this.checked)"> <span>Outra</span></label>
+                    </div>
+                    <div id="q36_outro_box" class="conditional-box hidden-block">
+                        <input type="text" id="q36_acompanhamento_outro" class="text-input text-sm" placeholder="Qual outra situação?">
+                    </div>
+
+                    <!-- 37. Prioridade de acompanhamento social -->
+                    <label class="field-label">37. Prioridade de acompanhamento social</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="option-card justify-center !mb-0"><input type="radio" name="q37_prioridade" value="Baixa"> <span>Baixa</span></label>
+                        <label class="option-card justify-center !mb-0"><input type="radio" name="q37_prioridade" value="Média"> <span>Média</span></label>
+                        <label class="option-card justify-center !mb-0"><input type="radio" name="q37_prioridade" value="Alta"> <span>Alta</span></label>
+                    </div>
+
+                    <!-- 38. Observações/encaminhamentos -->
+                    <label class="field-label" for="q38_encaminhamentos">38. Observações/encaminhamentos</label>
+                    <textarea id="q38_encaminhamentos" rows="3" class="textarea-input" placeholder="Observações técnicas ou encaminhamentos necessários..."></textarea>
+                </div>
+
+                <!-- Botão Salvar Entrevista -->
+                <div class="mb-6">
+                    <button type="submit" class="w-full bg-gradient-to-r from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700 active:scale-[0.99] text-white font-bold text-base py-4 px-6 rounded-2xl shadow-lg transition flex items-center justify-center gap-2">
+                        <span>💾</span> Salvar Entrevista
+                    </button>
+                </div>
+
+            </form>
+        </section>
+
+        <!-- ================= ABA 2: ENTREVISTAS SALVAS ================= -->
+        <section id="tab-saved" class="hidden-block">
+            <div class="section-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200">
+                    <div>
+                        <h2 class="text-base font-bold text-sky-800">Entrevistas Salvas neste Celular</h2>
+                        <p class="text-xs text-slate-500">Armazenamento 100% offline no navegador</p>
+                    </div>
+                    <button type="button" onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm px-4 py-3 rounded-xl shadow flex items-center justify-center gap-2 transition">
+                        <span>📊</span> Exportar para Excel (.csv)
+                    </button>
+                </div>
+
+                <div id="savedList" class="space-y-3">
+                    <!-- Inserido via JS -->
+                </div>
+
+                <div id="clearAllContainer" class="mt-6 pt-4 border-t border-slate-200 text-right hidden-block">
+                    <button type="button" id="btnClearAll" onclick="handleClearAll()" class="text-xs font-semibold text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-2 rounded-lg transition">
+                        🗑️ Limpar Tudo
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Barra de Navegação Inferior Fixa -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] z-50">
+        <div class="max-w-3xl mx-auto grid grid-cols-2">
+            <button type="button" id="nav-btn-form" onclick="switchTab('form')" class="py-3 px-2 flex flex-col items-center justify-center gap-0.5 text-teal-700 font-bold border-t-2 border-teal-600 bg-teal-50/50 transition">
+                <span class="text-lg leading-none">📝</span>
+                <span class="text-xs">Nova Entrevista</span>
+            </button>
+            <button type="button" id="nav-btn-saved" onclick="switchTab('saved')" class="py-3 px-2 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium border-t-2 border-transparent hover:bg-slate-50 transition">
+                <span class="text-lg leading-none">📂</span>
+                <span class="text-xs">Salvas (<span id="savedCountBadge">0</span>)</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Notificação Toast (substitui alert/confirm) -->
+    <div id="toast"></div>
+
+    <!-- Modal de Confirmação Simples (para exclusão sem usar window.confirm) -->
+    <div id="confirmModal" class="hidden-block fixed inset-0 bg-slate-900/50 z-[90] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5">
+            <h3 id="confirmTitle" class="text-base font-bold text-slate-800 mb-2">Confirmar ação</h3>
+            <p id="confirmMessage" class="text-sm text-slate-600 mb-5"></p>
+            <div class="flex gap-2 justify-end">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200">
+                    Cancelar
+                </button>
+                <button type="button" id="confirmActionBtn" class="px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-xl hover:bg-red-700">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chaves de armazenamento no navegador (localStorage)
+        const STORAGE_KEY = 'sgas_entrevistas_v1';
+        const INTERVIEWER_KEY = 'sgas_ultimo_entrevistador';
+        const ADDRESS_KEY = 'sgas_ultimo_endereco';
+
+        let clearAllStep = 0;
+        let clearAllTimer = null;
+        let pendingConfirmCallback = null;
+
+        // Inicialização ao carregar a página
+        document.addEventListener('DOMContentLoaded', () => {
+            setCurrentDateTime();
+            loadLastInterviewer();
+            loadLastAddress();
+            updateSavedUI();
+
+            // Oculta automaticamente campos "Outro" de rádios quando outra opção é selecionada
+            const radioOtherPairs = [
+                { name: 'q8_moradia', val: 'Outra', boxId: 'q8_outro_box' },
+                { name: 'q32_organizacao', val: 'Outra', boxId: 'q32_outro_box' }
+            ];
+            radioOtherPairs.forEach(pair => {
+                document.querySelectorAll(`input[name="${pair.name}"]`).forEach(radio => {
+                    radio.addEventListener('change', () => {
+                        const selected = document.querySelector(`input[name="${pair.name}"]:checked`);
+                        toggleBox(pair.boxId, selected && selected.value === pair.val);
+                    });
+                });
+            });
+
+            // Evento de envio do formulário
+            document.getElementById('surveyForm').addEventListener('submit', handleFormSubmit);
+        });
+
+        // Preenche data e hora atual no formato brasileiro
+        function setCurrentDateTime() {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const formatted = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            document.getElementById('q1_datahora').value = formatted;
+        }
+
+        // Carrega o último entrevistador salvo
+        function loadLastInterviewer() {
+            const last = localStorage.getItem(INTERVIEWER_KEY);
+            if (last) {
+                document.getElementById('q2_entrevistador').value = last;
+            }
+        }
+
+        // Carrega Rua, Bairro e CEP da última entrevista (deixando o Número vazio)
+        function loadLastAddress() {
+            try {
+                const raw = localStorage.getItem(ADDRESS_KEY);
+                if (!raw) return;
+                const addr = JSON.parse(raw);
+                if (addr.rua) document.getElementById('q4_rua').value = addr.rua;
+                if (addr.bairro) document.getElementById('q4_bairro').value = addr.bairro;
+                if (addr.cep) document.getElementById('q4_cep').value = addr.cep;
+                document.getElementById('q4_numero').value = '';
+            } catch (err) {
+                // Ignora erro de leitura do localStorage
+            }
+        }
+
+        // Limpa todos os campos de endereço e remove o endereço memorizado
+        function clearAddressFields() {
+            document.getElementById('q4_rua').value = '';
+            document.getElementById('q4_numero').value = '';
+            document.getElementById('q4_bairro').value = '';
+            document.getElementById('q4_cep').value = '';
+            localStorage.removeItem(ADDRESS_KEY);
+            document.getElementById('q4_rua').focus();
+            showToast('Endereço limpo.');
+        }
+
+        // Formata endereço completo para exibição e exportação
+        function formatFullAddress(rua, numero, bairro, cep) {
+            const parts = [];
+            if (rua) parts.push(numero ? `${rua}, nº ${numero}` : rua);
+            else if (numero) parts.push(`nº ${numero}`);
+            if (bairro) parts.push(bairro);
+            if (cep) parts.push(`CEP: ${cep}`);
+            return parts.join(' - ');
+        }
+
+        // Mostra/esconde caixas condicionais
+        function toggleBox(boxId, show) {
+        // Captura de GPS offline via navegador com diagnóstico de erro e fallback automático
+        function captureGPS() {
+            const status = document.getElementById('gpsStatus');
+            const btn = document.getElementById('btnGps');
+
+            if (!navigator.geolocation) {
+                status.textContent = 'Geolocalização não suportada neste navegador. Digite Latitude e Longitude manualmente.';
+                status.className = 'text-xs text-red-600 mt-1.5';
+                return;
+            }
+
+            if (window.isSecureContext === false) {
+                status.textContent = 'O navegador bloqueou o GPS porque esta página não está em HTTPS (contexto seguro). Publique em HTTPS (ex: Netlify Drop) ou digite manualmente.';
+                status.className = 'text-xs text-amber-700 font-medium mt-1.5';
+                return;
+            }
+
+            btn.disabled = true;
+            status.textContent = 'Buscando sinal de GPS em alta precisão... aguarde.';
+            status.className = 'text-xs text-sky-700 mt-1.5';
+
+            const onSuccess = (pos, modeLabel) => {
+                document.getElementById('q5_lat').value = pos.coords.latitude.toFixed(6);
+                document.getElementById('q5_lng').value = pos.coords.longitude.toFixed(6);
+                status.textContent = `GPS capturado (${modeLabel})! Precisão aprox.: ${Math.round(pos.coords.accuracy)} m.`;
+                status.className = 'text-xs text-teal-700 font-medium mt-1.5';
+                btn.disabled = false;
+            };
+
+            const onFinalError = (err) => {
+                let msg = 'Não foi possível capturar o GPS. Digite manualmente.';
+                if (err.code === 1) {
+                    msg = 'Permissão de localização negada pelo navegador. Ative o GPS e permita o acesso nas configurações do site, ou digite manualmente.';
+                } else if (err.code === 2) {
+                    msg = 'Sinal de GPS indisponível no momento. Tente ir para um local mais aberto ou digite manualmente.';
+                } else if (err.code === 3) {
+                    msg = 'Tempo esgotado ao buscar o GPS. Tente novamente em local aberto ou digite manualmente.';
+                }
+                status.textContent = msg;
+                status.className = 'text-xs text-red-600 mt-1.5';
+                btn.disabled = false;
+            };
+
+            // 1ª tentativa: alta precisão (GPS do aparelho, timeout 10s)
+            navigator.geolocation.getCurrentPosition(
+                (pos) => onSuccess(pos, 'alta precisão'),
+                (err) => {
+                    // Se foi permissão negada, não adianta tentar fallback
+                    if (err.code === 1) {
+                        onFinalError(err);
+                        return;
+                    }
+                    // 2ª tentativa (fallback): precisão normal (timeout 10s)
+                    status.textContent = 'Sinal de alta precisão falhou. Tentando modo alternativo de localização...';
+                    status.className = 'text-xs text-amber-700 mt-1.5';
+                    navigator.geolocation.getCurrentPosition(
+                        (pos2) => onSuccess(pos2, 'modo alternativo'),
+                        (err2) => onFinalError(err2),
+                        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+                    );
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
+
+        // Helpers para ler inputs
+        function getRadioValue(name) {
+            const el = document.querySelector(`input[name="${name}"]:checked`);
+            return el ? el.value : '';
+        }
+
+        function getCheckboxValues(name) {
+            return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value);
+        }
+
+        function getText(id) {
+            const el = document.getElementById(id);
+            return el ? el.value.trim() : '';
+        }
+
+        // Alternância entre abas
+        function switchTab(tab) {
+            const tabForm = document.getElementById('tab-form');
+            const tabSaved = document.getElementById('tab-saved');
+            const btnForm = document.getElementById('nav-btn-form');
+            const btnSaved = document.getElementById('nav-btn-saved');
+
+            if (tab === 'form') {
+                tabForm.classList.remove('hidden-block');
+                tabSaved.classList.add('hidden-block');
+                btnForm.className = 'py-3 px-2 flex flex-col items-center justify-center gap-0.5 text-teal-700 font-bold border-t-2 border-teal-600 bg-teal-50/50 transition';
+                btnSaved.className = 'py-3 px-2 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium border-t-2 border-transparent hover:bg-slate-50 transition';
+            } else {
+                tabForm.classList.add('hidden-block');
+                tabSaved.classList.remove('hidden-block');
+                btnSaved.className = 'py-3 px-2 flex flex-col items-center justify-center gap-0.5 text-teal-700 font-bold border-t-2 border-teal-600 bg-teal-50/50 transition';
+                btnForm.className = 'py-3 px-2 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium border-t-2 border-transparent hover:bg-slate-50 transition';
+                updateSavedUI();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Salvar entrevista no localStorage
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const morador = getText('q3_morador');
+            const rua = getText('q4_rua');
+            const numero = getText('q4_numero');
+            const bairro = getText('q4_bairro');
+            const cep = getText('q4_cep');
+            const enderecoCompleto = formatFullAddress(rua, numero, bairro, cep);
+
+            // Validação mínima para não travar o entrevistador em campo
+            if (!morador && !rua && !numero) {
+                showToast('Preencha ao menos o nome do morador ou o endereço.', true);
+                document.getElementById('q3_morador').focus();
+                return;
+            }
+
+            const entrevistador = getText('q2_entrevistador');
+            if (entrevistador) {
+                localStorage.setItem(INTERVIEWER_KEY, entrevistador);
+            }
+
+            // Memoriza Rua, Bairro e CEP para a próxima entrevista
+            if (rua || bairro || cep) {
+                localStorage.setItem(ADDRESS_KEY, JSON.stringify({ rua, bairro, cep }));
+            }
+
+            const q15Val = getRadioValue('q15_fossa');
+
+            const record = {
+                id: Date.now(),
+                q1_datahora: getText('q1_datahora'),
+                q2_entrevistador: entrevistador,
+                q3_morador: morador,
+                q4_rua: rua,
+                q4_numero: numero,
+                q4_bairro: bairro,
+                q4_cep: cep,
+                q4_endereco: enderecoCompleto,
+                q5_lat: getText('q5_lat'),
+                q5_lng: getText('q5_lng'),
+                q6_telefone: getText('q6_telefone'),
+                q7_tempo: getRadioValue('q7_tempo'),
+                q8_moradia: getRadioValue('q8_moradia'),
+                q8_moradia_outro: getText('q8_moradia_outro'),
+                q9_total: getText('q9_total'),
+                q9_criancas: getText('q9_criancas'),
+                q9_adolescentes: getText('q9_adolescentes'),
+                q9_idosos: getText('q9_idosos'),
+                q10_atencao: getCheckboxValues('q10_atencao').join(' | '),
+                q10_atencao_outro: getText('q10_atencao_outro'),
+                q11_renda: getRadioValue('q11_renda'),
+                q12_beneficios: getCheckboxValues('q12_beneficios').join(' | '),
+                q12_beneficios_outro: getText('q12_beneficios_outro'),
+                q13_atividade: getRadioValue('q13_atividade'),
+                q13_atividade_qual: getText('q13_atividade_qual'),
+                q14_destino: getCheckboxValues('q14_destino').join(' | '),
+                q14_destino_outro: getText('q14_destino_outro'),
+                q15_fossa: q15Val,
+                q16_problemas: q15Val === 'Não' ? '' : getCheckboxValues('q16_problemas').join(' | '),
+                q16_problemas_outro: q15Val === 'Não' ? '' : getText('q16_problemas_outro'),
+                q17_limpeza: q15Val === 'Não' ? '' : getRadioValue('q17_limpeza'),
+                q18_saida: getRadioValue('q18_saida'),
+                q19_externa: getRadioValue('q19_externa'),
+                q19_onde: getRadioValue('q19_externa') === 'Sim' ? getCheckboxValues('q19_onde').join(' | ') : '',
+                q19_onde_outro: getRadioValue('q19_externa') === 'Sim' ? getText('q19_onde_outro') : '',
+                q20_proximidades: getCheckboxValues('q20_proximidades').join(' | '),
+                q20_proximidades_outro: getText('q20_proximidades_outro'),
+                q21_saude: getRadioValue('q21_saude'),
+                q21_saude_qual: getRadioValue('q21_saude') === 'Sim' ? getText('q21_saude_qual') : '',
+                q22_percepcao: getCheckboxValues('q22_percepcao').join(' | '),
+                q22_percepcao_outro: getText('q22_percepcao_outro'),
+                q23_rede: getCheckboxValues('q23_rede').join(' | '),
+                q23_rede_outro: getText('q23_rede_outro'),
+                q24_acesso: getRadioValue('q24_acesso'),
+                q24_acesso_obs: getText('q24_acesso_obs'),
+                q25_dependencia: getRadioValue('q25_dependencia'),
+                q25_dependencia_qual: getRadioValue('q25_dependencia') === 'Sim' ? getText('q25_dependencia_qual') : '',
+                q26_afetar: getCheckboxValues('q26_afetar').join(' | '),
+                q26_afetar_qual: getText('q26_afetar_qual'),
+                q27_preocupacao: getCheckboxValues('q27_preocupacao').join(' | '),
+                q27_preocupacao_outro: getText('q27_preocupacao_outro'),
+                q28_info: getCheckboxValues('q28_info').join(' | '),
+                q28_info_outro: getText('q28_info_outro'),
+                q29_procurar: getRadioValue('q29_procurar'),
+                q29_procurar_quem: getRadioValue('q29_procurar') === 'Sim' ? getText('q29_procurar_quem') : '',
+                q30_ligacao: getRadioValue('q30_ligacao'),
+                q31_expectativa: getCheckboxValues('q31_expectativa').join(' | '),
+                q31_expectativa_outro: getText('q31_expectativa_outro'),
+                q32_organizacao: getRadioValue('q32_organizacao'),
+                q32_organizacao_outro: getText('q32_organizacao_outro'),
+                q33_conflito: getRadioValue('q33_conflito'),
+                q33_conflito_desc: getRadioValue('q33_conflito') === 'Sim' ? getText('q33_conflito_desc') : '',
+                q34_sugestoes: getText('q34_sugestoes'),
+                q35_condicoes: getCheckboxValues('q35_condicoes').join(' | '),
+                q35_condicoes_outro: getText('q35_condicoes_outro'),
+                q36_acompanhamento: getCheckboxValues('q36_acompanhamento').join(' | '),
+                q36_acompanhamento_outro: getText('q36_acompanhamento_outro'),
+                q37_prioridade: getRadioValue('q37_prioridade'),
+                q38_encaminhamentos: getText('q38_encaminhamentos')
+            };
+
+            const list = getSavedRecords();
+            list.unshift(record);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            // Limpar formulário mantendo entrevistador, nova data/hora e último endereço (sem o número)
+            document.getElementById('surveyForm').reset();
+            document.querySelectorAll('.conditional-box').forEach(box => box.classList.add('hidden-block'));
+            document.getElementById('fossa_conditional_section').classList.remove('hidden-block');
+            document.getElementById('gpsStatus').textContent = '';
+            setCurrentDateTime();
+            loadLastInterviewer();
+            loadLastAddress();
+
+            updateSavedUI();
+            showToast('Entrevista salva com sucesso!');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Busca registros salvos
+        function getSavedRecords() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch (err) {
+                return [];
+            }
+        }
+
+        // Atualiza lista visual de entrevistas salvas
+        function updateSavedUI() {
+            const list = getSavedRecords();
+            document.getElementById('savedCountBadge').textContent = list.length;
+
+            const container = document.getElementById('savedList');
+            const clearContainer = document.getElementById('clearAllContainer');
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-slate-400">
+                        <div class="text-4xl mb-2">📭</div>
+                        <p class="text-sm font-medium">Nenhuma entrevista salva ainda.</p>
+                        <p class="text-xs mt-1">Preencha a aba "Nova Entrevista" para começar.</p>
+                    </div>
+                `;
+                clearContainer.classList.add('hidden-block');
+                return;
+            }
+
+            clearContainer.classList.remove('hidden-block');
+
+            container.innerHTML = list.map((item) => {
+                let badgeClass = 'bg-slate-100 text-slate-600';
+                let prioText = item.q37_prioridade || 'Não definida';
+                if (item.q37_prioridade === 'Baixa') badgeClass = 'bg-emerald-100 text-emerald-800';
+                if (item.q37_prioridade === 'Média') badgeClass = 'bg-amber-100 text-amber-800';
+                if (item.q37_prioridade === 'Alta') badgeClass = 'bg-red-100 text-red-800';
+
+                const safeMorador = escapeHTML(item.q3_morador || 'Sem nome informado');
+                const enderecoFormatado = item.q4_endereco || formatFullAddress(item.q4_rua, item.q4_numero, item.q4_bairro, item.q4_cep);
+                const safeEndereco = escapeHTML(enderecoFormatado || 'Sem endereço informado');
+                const safeData = escapeHTML(item.q1_datahora || '');
+                const safeEntrev = escapeHTML(item.q2_entrevistador || '');
+
+                return `
+                    <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 flex flex-col gap-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-slate-800 text-sm truncate">${safeMorador}</h3>
+                                <p class="text-xs text-slate-600 mt-0.5 break-words">${safeEndereco}</p>
+                            </div>
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 ${badgeClass}">
+                                ${escapeHTML(prioText)}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-200/80 text-[11px] text-slate-500">
+                            <span>🕒 ${safeData}${safeEntrev ? ' • ' + safeEntrev : ''}</span>
+                            <button type="button" onclick="confirmDeleteOne(${item.id})" class="text-red-600 font-semibold hover:underline px-2 py-1">
+                                Excluir
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Modal de confirmação para excluir 1 registro
+        function confirmDeleteOne(id) {
+            openConfirmModal(
+                'Excluir entrevista',
+                'Tem certeza que deseja excluir este registro salvo?',
+                () => {
+                    const list = getSavedRecords().filter(item => item.id !== id);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                    updateSavedUI();
+                    showToast('Registro excluído.');
+                }
+            );
+        }
+
+        // Confirmação dupla para limpar tudo
+        function handleClearAll() {
+            const btn = document.getElementById('btnClearAll');
+            if (clearAllStep === 0) {
+                clearAllStep = 1;
+                btn.textContent = '⚠️ Clique novamente para confirmar exclusão TOTAL';
+                clearAllTimer = setTimeout(() => {
+                    clearAllStep = 0;
+                    btn.textContent = '🗑️ Limpar Tudo';
+                }, 4000);
+            } else {
+                clearTimeout(clearAllTimer);
+                clearAllStep = 0;
+                btn.textContent = '🗑️ Limpar Tudo';
+                openConfirmModal(
+                    'Limpar TODAS as entrevistas',
+                    'Atenção: todos os registros salvos neste celular serão apagados permanentemente. Certifique-se de já ter exportado para o Excel antes!',
+                    () => {
+                        localStorage.removeItem(STORAGE_KEY);
+                        updateSavedUI();
+                        showToast('Todos os registros foram apagados.');
+                    }
+                );
+            }
+        }
+
+        function openConfirmModal(title, message, callback) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            pendingConfirmCallback = callback;
+            document.getElementById('confirmModal').classList.remove('hidden-block');
+            document.getElementById('confirmActionBtn').onclick = () => {
+                if (pendingConfirmCallback) pendingConfirmCallback();
+                closeConfirmModal();
+            };
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden-block');
+            pendingConfirmCallback = null;
+        }
+
+        // Exportar CSV formatado para Microsoft Excel em Português (BOM UTF-8 + separador ";")
+        function exportToCSV() {
+            const list = getSavedRecords();
+            if (list.length === 0) {
+                showToast('Não há entrevistas salvas para exportar.', true);
+                return;
+            }
+
+            const columns = [
+                { key: 'q1_datahora', label: '1. Data e hora' },
+                { key: 'q2_entrevistador', label: '2. Responsável pela aplicação' },
+                { key: 'q3_morador', label: '3. Responsável pelo domicílio' },
+                { key: 'q4_rua', label: '4a. Endereço - Rua' },
+                { key: 'q4_numero', label: '4b. Endereço - Número' },
+                { key: 'q4_bairro', label: '4c. Endereço - Bairro' },
+                { key: 'q4_cep', label: '4d. Endereço - CEP' },
+                { key: 'q4_endereco', label: '4e. Endereço Completo' },
+                { key: 'q5_lat', label: '5a. Latitude' },
+                { key: 'q5_lng', label: '5b. Longitude' },
+                { key: 'q6_telefone', label: '6. Telefone/WhatsApp' },
+                { key: 'q7_tempo', label: '7. Tempo de residência' },
+                { key: 'q8_moradia', label: '8. Situação da moradia' },
+                { key: 'q8_moradia_outro', label: '8. Situação da moradia (Outra)' },
+                { key: 'q9_total', label: '9a. Total de moradores' },
+                { key: 'q9_criancas', label: '9b. Crianças (0-11)' },
+                { key: 'q9_adolescentes', label: '9c. Adolescentes (12-17)' },
+                { key: 'q9_idosos', label: '9d. Idosos (60+)' },
+                { key: 'q10_atencao', label: '10. Situações que demandam atenção' },
+                { key: 'q10_atencao_outro', label: '10. Outra situação de vulnerabilidade' },
+                { key: 'q11_renda', label: '11. Renda familiar aproximada' },
+                { key: 'q12_beneficios', label: '12. Benefícios sociais' },
+                { key: 'q12_beneficios_outro', label: '12. Outro benefício' },
+                { key: 'q13_atividade', label: '13. Atividade econômica no imóvel' },
+                { key: 'q13_atividade_qual', label: '13. Qual atividade econômica' },
+                { key: 'q14_destino', label: '14. Destino atual do esgoto' },
+                { key: 'q14_destino_outro', label: '14. Outro destino do esgoto' },
+                { key: 'q15_fossa', label: '15. O imóvel possui fossa?' },
+                { key: 'q16_problemas', label: '16. Problemas na fossa' },
+                { key: 'q16_problemas_outro', label: '16. Outro problema na fossa' },
+                { key: 'q17_limpeza', label: '17. Frequência de limpeza da fossa' },
+                { key: 'q18_saida', label: '18. Sabe onde está a saída de esgoto?' },
+                { key: 'q19_externa', label: '19. Lançamento para área externa?' },
+                { key: 'q19_onde', label: '19. Se sim, para onde?' },
+                { key: 'q19_onde_outro', label: '19. Outro local de lançamento' },
+                { key: 'q20_proximidades', label: '20. Problemas frequentes nas proximidades' },
+                { key: 'q20_proximidades_outro', label: '20. Outro problema nas proximidades' },
+                { key: 'q21_saude', label: '21. Problema de saúde (6 meses)?' },
+                { key: 'q21_saude_qual', label: '21. Qual problema de saúde' },
+                { key: 'q22_percepcao', label: '22. Percepção sobre lançamento inadequado' },
+                { key: 'q22_percepcao_outro', label: '22. Outra consequência' },
+                { key: 'q23_rede', label: '23. Importante para bom funcionamento da rede' },
+                { key: 'q23_rede_outro', label: '23. Outro item importante' },
+                { key: 'q24_acesso', label: '24. Como é atualmente o acesso ao imóvel?' },
+                { key: 'q24_acesso_obs', label: '24. Observação sobre acesso' },
+                { key: 'q25_dependencia', label: '25. Dependência de acesso frequente?' },
+                { key: 'q25_dependencia_qual', label: '25. Qual dependência' },
+                { key: 'q26_afetar', label: '26. Obra pode afetar de forma diferenciada?' },
+                { key: 'q26_afetar_qual', label: '26. Qual outra situação' },
+                { key: 'q27_preocupacao', label: '27. Principal preocupação com a obra' },
+                { key: 'q27_preocupacao_outro', label: '27. Outra preocupação' },
+                { key: 'q28_info', label: '28. Como prefere receber informações?' },
+                { key: 'q28_info_outro', label: '28. Outro canal de informação' },
+                { key: 'q29_procurar', label: '29. Sabe a quem procurar?' },
+                { key: 'q29_procurar_quem', label: '29. Quem/canal' },
+                { key: 'q30_ligacao', label: '30. Recebeu informação sobre ligação à rede?' },
+                { key: 'q31_expectativa', label: '31. O que espera que melhore?' },
+                { key: 'q31_expectativa_outro', label: '31. Outra expectativa' },
+                { key: 'q32_organizacao', label: '32. Existe organização comunitária?' },
+                { key: 'q32_organizacao_outro', label: '32. Outra organização' },
+                { key: 'q33_conflito', label: '33. Existe conflito/dificuldade coletiva?' },
+                { key: 'q33_conflito_desc', label: '33. Descrição do conflito' },
+                { key: 'q34_sugestoes', label: '34. Sugestões/preocupações/observações' },
+                { key: 'q35_condicoes', label: '35. Condições observadas' },
+                { key: 'q35_condicoes_outro', label: '35. Outra condição observada' },
+                { key: 'q36_acompanhamento', label: '36. Situação que demanda acompanhamento' },
+                { key: 'q36_acompanhamento_outro', label: '36. Outra situação de acompanhamento' },
+                { key: 'q37_prioridade', label: '37. Prioridade de acompanhamento social' },
+                { key: 'q38_encaminhamentos', label: '38. Observações/encaminhamentos' }
+            ];
+
+            const escapeCSV = (val) => {
+                if (val === null || val === undefined) return '""';
+                const str = String(val).replace(/\r?\n|\r/g, ' ').replace(/"/g, '""');
+                return `"${str}"`;
+            };
+
+            // Cabeçalho
+            const headerRow = columns.map(c => escapeCSV(c.label)).join(';');
+
+            // Linhas de dados (ordem cronológica de coleta)
+            const dataRows = [...list].reverse().map(row =>
+                columns.map(c => escapeCSV(row[c.key] || '')).join(';')
+            );
+
+            // BOM UTF-8 (\uFEFF) garante acentuação correta no Microsoft Excel
+            const csvContent = '\uFEFF' + [headerRow, ...dataRows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const fileName = `Diagnostico_Domiciliar_SGAS_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.csv`;
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', fileName);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast(`Arquivo gerado (${list.length} entrevistas)!`);
+        }
+
+        // Notificação rápida (Toast)
+        let toastTimer = null;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = isError ? 'show error' : 'show';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.className = '';
+            }, 3000);
+        }
+
+        // Sanitização simples para exibição segura na lista
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
