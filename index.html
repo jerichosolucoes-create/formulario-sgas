@@ -809,7 +809,29 @@
         }
 
         // Mostra/esconde caixas condicionais
+        // Mostra/esconde caixas condicionais
         function toggleBox(boxId, show) {
+            const box = document.getElementById(boxId);
+            if (!box) return;
+            if (show) {
+                box.classList.remove('hidden-block');
+            } else {
+                box.classList.add('hidden-block');
+            }
+        }
+
+        // Controla a exibição das perguntas 16 e 17 conforme a resposta da pergunta 15
+        function handleFossaCondition() {
+            const q15Val = getRadioValue('q15_fossa');
+            const section = document.getElementById('fossa_conditional_section');
+            if (!section) return;
+            if (q15Val === 'Não') {
+                section.classList.add('hidden-block');
+            } else {
+                section.classList.remove('hidden-block');
+            }
+        }
+
         // Captura de GPS offline via navegador com diagnóstico de erro e fallback automático
         function captureGPS() {
             const status = document.getElementById('gpsStatus');
